@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maxicare Resuscitation Checklist</title>
+    <link rel="stylesheet" href="resuscitation-checklist.css" />
+  </head>
+  <body>
+    <section class="access-screen" id="accessScreen">
+      <form class="access-card" id="accessForm">
+        <img class="brand-logo" src="https://img2.pic.in.th/maxicare-logo.md.png" alt="Maxicare Children Hospital" />
+        <h1>Resuscitation Room Checklist</h1>
+        <label>
+          Access Code
+          <input id="accessCode" type="password" placeholder="Enter access code" required />
+        </label>
+        <button class="primary-button" type="submit">Enter System</button>
+        <p>Staff can submit the checklist. Admin can review, print, export, edit, and remove reports.</p>
+      </form>
+    </section>
+
+    <main class="app-shell">
+      <aside class="sidebar">
+        <img class="brand-logo" src="https://img2.pic.in.th/maxicare-logo.md.png" alt="Maxicare Children Hospital" />
+        <h1>Resuscitation Checklist</h1>
+        <nav>
+          <button class="nav-button active" type="button" data-view="checklistView" data-role="all">Staff Checklist</button>
+          <button class="nav-button" type="button" data-view="dashboardView" data-role="admin">Admin Dashboard</button>
+          <button class="nav-button" type="button" data-view="recordsView" data-role="admin">Submitted Reports</button>
+          <button class="nav-button" type="button" data-view="manageView" data-role="admin">Checklist Management</button>
+        </nav>
+        <section class="side-card">
+          <span>Current Status</span>
+          <strong id="statusText">Ready</strong>
+          <p id="statusDetail">Complete checklist status and remarks, then submit.</p>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Maxicare Children Hospital</p>
+            <h2 id="viewTitle">Staff Checklist</h2>
+            <span class="role-badge" id="roleBadge">Staff Access</span>
+          </div>
+          <div class="top-actions">
+            <button class="ghost-button" type="button" id="refreshBtn">Refresh</button>
+            <button class="ghost-button" type="button" id="printBtn">Print</button>
+            <button class="ghost-button" type="button" id="exportBtn">Export CSV</button>
+            <button class="danger-button" type="button" id="clearBtn">Clear Local</button>
+            <button class="ghost-button" type="button" id="logoutBtn">Logout</button>
+          </div>
+        </header>
+
+        <section class="view active" id="checklistView">
+          <form id="checklistForm" class="panel">
+            <div class="form-grid">
+              <label>
+                Month
+                <select id="monthInput" required></select>
+              </label>
+              <label>
+                Year
+                <input id="yearInput" type="number" min="2024" max="2035" required />
+              </label>
+              <label>
+                Room / Location
+                <select id="roomInput" required></select>
+              </label>
+              <label>
+                Department
+                <select id="departmentInput" required></select>
+              </label>
+              <label>
+                Shift
+                <select id="submitShiftInput" required>
+                  <option>Day Shift</option>
+                  <option>Night Shift</option>
+                </select>
+              </label>
+              <label>
+                Sign Name
+                <input id="signInput" type="text" placeholder="Staff name" required />
+              </label>
+              <label>
+                Date of Submit
+                <input id="submitDateInput" type="date" required />
+              </label>
+            </div>
+
+            <div class="section-heading">
+              <h3>Daily Checklist</h3>
+              <p>Mark each item status. Use remarks for missing, damaged, or action needed.</p>
+            </div>
+
+            <div class="table-wrap">
+              <table class="checklist-table">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Item</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Remark</th>
+                  </tr>
+                </thead>
+                <tbody id="checklistBody"></tbody>
+              </table>
+            </div>
+
+            <label>
+              General Notes
+              <textarea id="generalNotes" rows="3" placeholder="Optional overall note for this checklist"></textarea>
+            </label>
+
+            <button class="primary-button submit-button" type="submit">Submit Checklist</button>
+          </form>
+        </section>
+
+        <section class="view" id="dashboardView">
+          <section class="dashboard-header">
+            <div>
+              <p class="eyebrow">Executive checklist monitoring</p>
+              <h2>Resuscitation Room Readiness Dashboard</h2>
+            </div>
+            <div class="filter-row">
+              <label>
+                Month
+                <select id="monthFilter"></select>
+              </label>
+              <label>
+                Year
+                <select id="yearFilter"></select>
+              </label>
+            </div>
+          </section>
+
+          <section class="kpi-grid" id="kpiGrid"></section>
+
+          <section class="chart-grid">
+            <article class="panel">
+              <h3>Readiness Completion</h3>
+              <p>Status completion rate for submitted checklist items.</p>
+              <div class="donut-row">
+                <div class="donut" id="completionDonut"><span>0%</span></div>
+                <div class="legend" id="completionLegend"></div>
+              </div>
+            </article>
+            <article class="panel">
+              <h3>Missing / Action Items</h3>
+              <p>Items not checked or marked with remarks.</p>
+              <div class="bar-chart" id="missingBars"></div>
+            </article>
+            <article class="panel">
+              <h3>Daily Submission Trend</h3>
+              <p>Submitted reports by date.</p>
+              <div class="bar-chart vertical" id="dailyBars"></div>
+            </article>
+            <article class="panel">
+              <h3>Emergency Cart Focus</h3>
+              <p>Emergency cart readiness by latest submitted checklist.</p>
+              <div class="bar-chart" id="sectionBars"></div>
+            </article>
+          </section>
+
+          <section class="chart-grid analytics-grid">
+            <article class="panel wide-chart">
+              <h3>Daily Status Readiness</h3>
+              <p>Daily comparison of status completion and submitted reports.</p>
+              <div class="svg-chart" id="dailyShiftChart"></div>
+            </article>
+            <article class="panel">
+              <h3>Status Share</h3>
+              <p>Completed status vs open checklist items.</p>
+              <div class="donut-row compact-donut-row">
+                <div class="donut" id="shiftShareDonut"><span>0%</span></div>
+                <div class="legend" id="shiftShareLegend"></div>
+              </div>
+            </article>
+            <article class="panel wide-chart">
+              <h3>Monthly Trend</h3>
+              <p>Monthly submitted reports, completion, and issue movement.</p>
+              <div class="svg-chart" id="monthlyTrendChart"></div>
+            </article>
+            <article class="panel">
+              <h3>Room / Location Compare</h3>
+              <p>Readiness performance by room or location.</p>
+              <div class="bar-chart" id="locationCompareBars"></div>
+            </article>
+            <article class="panel wide-chart">
+              <h3>Yearly Trend</h3>
+              <p>Yearly report volume and readiness performance.</p>
+              <div class="svg-chart" id="yearlyTrendChart"></div>
+            </article>
+            <article class="panel">
+              <h3>Department Compare</h3>
+              <p>Completion rate by department.</p>
+              <div class="bar-chart" id="departmentCompareBars"></div>
+            </article>
+          </section>
+        </section>
+
+        <section class="view" id="recordsView">
+          <section class="panel">
+            <div class="records-head">
+              <div>
+                <h3>Submitted Checklist Reports</h3>
+                <p>Admin can edit, remove, print, and export submitted checklist data.</p>
+              </div>
+              <input id="searchInput" type="search" placeholder="Search report..." />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Date of Submit</th>
+                    <th>Month</th>
+                    <th>Year</th>
+                    <th>Room / Location</th>
+                    <th>Department</th>
+                    <th>Day Shift</th>
+                    <th>Night Shift</th>
+                    <th>Sign Name</th>
+                    <th>Status</th>
+                    <th>Completion</th>
+                    <th>Issues</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="recordsBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel management-section">
+            <div class="records-head">
+              <div>
+                <h3>Room / Location Management</h3>
+                <p>Add, edit, remove, or delete room/location options for staff checklist submission.</p>
+              </div>
+            </div>
+            <form class="department-form" id="roomForm">
+              <input type="hidden" id="roomEditIndex" />
+              <label>
+                Room / Location Name
+                <input id="roomNameInput" type="text" placeholder="Resuscitation Room" required />
+              </label>
+              <button class="primary-button" type="submit" id="saveRoomBtn">Add Room / Location</button>
+              <button class="ghost-button" type="button" id="cancelRoomEditBtn">Cancel Edit</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Room / Location</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="roomListBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel management-section">
+            <div class="records-head">
+              <div>
+                <h3>Department Management</h3>
+                <p>Add, edit, remove, or delete departments for staff checklist submission.</p>
+              </div>
+            </div>
+            <form class="department-form" id="departmentForm">
+              <input type="hidden" id="departmentEditIndex" />
+              <label>
+                Department Name
+                <input id="departmentNameInput" type="text" placeholder="Emergency" required />
+              </label>
+              <button class="primary-button" type="submit" id="saveDepartmentBtn">Add Department</button>
+              <button class="ghost-button" type="button" id="cancelDepartmentEditBtn">Cancel Edit</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Department</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="departmentListBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="manageView">
+          <section class="panel">
+            <div class="records-head">
+              <div>
+                <h3>Admin Checklist Management</h3>
+                <p>Add, edit, remove, or delete checklist items for Resuscitation Room and Emergency cart.</p>
+              </div>
+              <button class="ghost-button" type="button" id="resetItemsBtn">Reset Default</button>
+            </div>
+
+            <form class="management-form" id="itemForm">
+              <input type="hidden" id="itemEditId" />
+              <label>
+                Checklist Section
+                <select id="itemSectionInput"></select>
+              </label>
+              <label>
+                No
+                <input id="itemNoInput" type="text" placeholder="1" required />
+              </label>
+              <label>
+                Item Name
+                <input id="itemNameInput" type="text" placeholder="Stethoscope" required />
+              </label>
+              <label>
+                Amount
+                <input id="itemAmountInput" type="text" placeholder="1" />
+              </label>
+              <button class="primary-button" type="submit" id="saveItemBtn">Add Checklist Item</button>
+              <button class="ghost-button" type="button" id="cancelItemEditBtn">Cancel Edit</button>
+            </form>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Section</th>
+                    <th>No</th>
+                    <th>Item</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="itemListBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+    <script src="resuscitation-checklist.js"></script>
+  </body>
+</html>
